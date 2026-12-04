@@ -11,7 +11,7 @@ group = "de.voxelmap"
 version = "1.0.2"
 
 base {
-    archivesName.set("voxelconfig-mc26.1")
+    archivesName.set("voxelconfig-mc1.21.11")
 }
 
 repositories {
@@ -39,7 +39,9 @@ publishing {
     publications {
         register("mavenJava", MavenPublication::class) {
             artifactId = base.archivesName.get()
-            artifact(tasks.jar)
+            artifact(tasks.jar) {
+                classifier = null
+            }
         }
     }
     repositories {
