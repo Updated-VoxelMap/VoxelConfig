@@ -1,11 +1,11 @@
 plugins {
     id("java")
-    id("net.fabricmc.fabric-loom") version "1.17-SNAPSHOT"
+    id("fabric-loom") version "1.13-SNAPSHOT"
     id("maven-publish")
 }
 
-val minecraftVersion = "26.1.1"
-val fabricVersion = "0.18.6"
+val minecraftVersion = "1.21.11"
+val fabricVersion = "0.18.2"
 
 group = "de.voxelmap"
 version = "1.0.2"
@@ -20,14 +20,15 @@ repositories {
 
 dependencies {
     minecraft("com.mojang:minecraft:${minecraftVersion}")
-    compileOnly("net.fabricmc:fabric-loader:${fabricVersion}")
+    mappings(loom.officialMojangMappings())
+    modCompileOnly("net.fabricmc:fabric-loader:${fabricVersion}")
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    options.release.set(25)
+    options.release.set(21)
 }
 
 loom {
@@ -38,7 +39,7 @@ publishing {
     publications {
         register("mavenJava", MavenPublication::class) {
             artifactId = base.archivesName.get()
-            from(components["java"])
+            artifact(tasks.jar)
         }
     }
     repositories {
