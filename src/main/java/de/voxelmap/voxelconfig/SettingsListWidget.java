@@ -88,7 +88,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight() - 2, 0xAA202020);
             graphics.text(screen.getFont(), title.copy().withStyle(ChatFormatting.BOLD), getX() + 8, getY() + 7, 0xFFFFFFFF);
         }
@@ -102,7 +102,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             graphics.text(screen.getFont(), text, getX() + 10, getY() + 7, 0xFFA0A0A0);
         }
     }
@@ -131,7 +131,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             boolean enabled = option.enabled();
             int indent = option.indentation() * 12;
             int controlWidth = Math.clamp(getWidth() / 2, 105, 190);
@@ -156,7 +156,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
             int labelMaxWidth = control.getX() - getX() - 20 - indent;
             String label = screen.getFont().plainSubstrByWidth(option.name().getString(), Math.max(20, labelMaxWidth));
             graphics.text(screen.getFont(), label, getX() + 10 + indent, getY() + 10, labelColor);
-            control.extractRenderState(graphics, mouseX, mouseY, delta);
+            control.extractRenderState(graphics);
         }
 
         @Override
