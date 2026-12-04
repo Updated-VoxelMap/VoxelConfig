@@ -10,6 +10,10 @@ val fabricVersion = "0.19.3"
 group = "de.voxelmap"
 version = "1.0.2"
 
+base {
+    archivesName.set("voxelconfig-mc26.2")
+}
+
 repositories {
     mavenCentral()
 }
@@ -33,7 +37,7 @@ loom {
 publishing {
     publications {
         register("mavenJava", MavenPublication::class) {
-            artifactId = "voxelconfig"
+            artifactId = base.archivesName.get()
             from(components["java"])
         }
     }
