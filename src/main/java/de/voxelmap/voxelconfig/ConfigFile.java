@@ -100,7 +100,7 @@ public final class ConfigFile {
             String v = entries.get(key);
             if (v == null) return defaultValue;
             try {
-                return Math.clamp(Integer.parseInt(v), min, max);
+                return Math.max(min, Math.min(max, Integer.parseInt(v)));
             } catch (NumberFormatException e) {
                 return defaultValue;
             }
@@ -111,7 +111,7 @@ public final class ConfigFile {
             String v = entries.get(key);
             if (v == null) return defaultValue;
             try {
-                return Math.clamp(Float.parseFloat(v), min, max);
+                return Math.max(min, Math.min(max, Float.parseFloat(v)));
             } catch (NumberFormatException e) {
                 return defaultValue;
             }

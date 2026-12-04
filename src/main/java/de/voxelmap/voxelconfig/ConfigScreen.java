@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 
 /**
  * A generic, reusable settings screen with category tabs on the left
@@ -84,7 +85,7 @@ public class ConfigScreen extends Screen {
         contentHeight = Math.max(80, height - HEADER_HEIGHT - FOOTER_HEIGHT);
         contentX = (width - contentWidth) / 2;
         contentY = HEADER_HEIGHT;
-        categoryWidth = Math.clamp(contentWidth / 5, 92, 132);
+        categoryWidth = Mth.clamp(contentWidth / 5, 92, 132);
 
         for (int i = 0; i < categories.size(); i++) {
             int index = i;
@@ -165,14 +166,10 @@ public class ConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.render(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(getFont(), heading, width / 2, 12, 0xFFFFFFFF);
-    }
-
-    @Override
-    public void renderMenuBackground(GuiGraphics graphics) {
-        super.renderMenuBackground(graphics);
+        renderBackground(graphics);
         graphics.fill(contentX - 4, contentY - 4, contentX + contentWidth + 4, contentY + contentHeight + 4, 0x66000000);
         graphics.fill(contentX + categoryWidth + 1, contentY, contentX + categoryWidth + 2, contentY + contentHeight, 0x88707070);
+        super.render(graphics, mouseX, mouseY, delta);
+        graphics.drawCenteredString(getFont(), heading, width / 2, 12, 0xFFFFFFFF);
     }
 }

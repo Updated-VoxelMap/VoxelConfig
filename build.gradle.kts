@@ -4,7 +4,7 @@ plugins {
     id("maven-publish")
 }
 
-val minecraftVersion = "1.21.1"
+val minecraftVersion = "1.20.1"
 val fabricVersion = "0.16.5"
 
 group = "de.voxelmap"
@@ -24,11 +24,11 @@ dependencies {
     modCompileOnly("net.fabricmc:fabric-loader:${fabricVersion}")
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    options.release.set(21)
+    options.release.set(17)
 }
 
 loom {

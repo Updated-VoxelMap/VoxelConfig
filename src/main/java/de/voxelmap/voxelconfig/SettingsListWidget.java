@@ -13,6 +13,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 
 public final class SettingsListWidget extends AbstractSelectionList<SettingsListWidget.Entry> {
     private static final int OPTION_HEIGHT = 28;
@@ -20,13 +21,14 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
     private final ConfigScreen screen;
 
     public SettingsListWidget(ConfigScreen screen, int x, int y, int width, int height, SettingsCategory category) {
-        super(Minecraft.getInstance(), width, height, y, OPTION_HEIGHT);
+        super(Minecraft.getInstance(), width, height, y, y + height, OPTION_HEIGHT);
         this.screen = screen;
         this.centerListVertically = false;
-        setSize(width, height);
-        setPosition(x, y);
-        clampScrollAmount();
+        setRenderBackground(false);
+        setRenderTopAndBottom(false);
+        setLeftPos(x);
         populate(category);
+        setScrollAmount(getScrollAmount());
     }
 
     private void populate(SettingsCategory category) {
@@ -40,12 +42,12 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
 
     @Override
     public int getRowWidth() {
-        return Math.max(120, getWidth() - 10);
+        return Math.max(120, width - 10);
     }
 
     @Override
     protected int getScrollbarPosition() {
-        return getX() + getWidth() - 6;
+        return x0 + width - 6;
     }
 
     @Override
@@ -54,7 +56,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput output) {
+    public void updateNarration(NarrationElementOutput output) {
     }
 
     @Override
@@ -169,8 +171,9 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         public void renderContent(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float delta) {
             boolean enabled = option.enabled();
             int indent = option.indentation() * 12;
-            int controlWidth = Math.clamp(getWidth() / 2, 105, 190);
-            control.setRectangle(controlWidth, 20, getX() + getWidth() - controlWidth - 8, getY() + 4);
+            int controlWidth = Mth.clamp(getWidth() / 2, 105, 190);
+            control.setWidth(controlWidth);
+            control.setPosition(getX() + getWidth() - controlWidth - 8, getY() + 4);
             control.active = enabled;
             if (!enabled && control.isFocused())
                 control.setFocused(false);
@@ -329,6 +332,6 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
     private static double denormalize(SettingsOption<Double> option, double normalized) {
         double raw = option.minimum() + normalized * (option.maximum() - option.minimum());
         double stepped = Math.round(raw / option.step()) * option.step();
-        return Math.clamp(stepped, option.minimum(), option.maximum());
+        return Mth.clamp(stepped, option.minimum(), option.maximum());
     }
 }
