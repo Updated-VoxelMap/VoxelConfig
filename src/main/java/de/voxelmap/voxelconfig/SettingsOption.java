@@ -1,5 +1,8 @@
 package de.voxelmap.voxelconfig;
 
+import com.github.bsideup.jabel.Desugar;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -22,6 +25,7 @@ public final class SettingsOption<T> {
         ACTION
     }
 
+    @Desugar
     public record Choice<T>(T value, Component label) {}
 
     private final String id;
@@ -86,7 +90,7 @@ public final class SettingsOption<T> {
             Supplier<Component> disabledReason,
             int indentation) {
         return new SettingsOption<>(id, new TranslatableComponent(nameKey), tooltip(tooltipKey), ControlType.TOGGLE, getter, setter,
-                List.of(), 0.0, 1.0, 1.0, value -> new TranslatableComponent(value ? "options.on" : "options.off"), enabled, disabledReason, indentation);
+                Collections.emptyList(), 0.0, 1.0, 1.0, value -> new TranslatableComponent(value ? "options.on" : "options.off"), enabled, disabledReason, indentation);
     }
 
     /** Creates a choice option. */
@@ -112,7 +116,7 @@ public final class SettingsOption<T> {
             Supplier<Component> disabledReason,
             int indentation) {
         return new SettingsOption<>(id, new TranslatableComponent(nameKey), tooltip(tooltipKey), ControlType.CHOICE, getter, setter,
-                List.copyOf(choices), 0.0, 0.0, 0.0, value -> choices.stream().filter(choice -> choice.value().equals(value)).map(Choice::label).findFirst().orElse(new TextComponent("?")), enabled, disabledReason, indentation);
+                Collections.unmodifiableList(new ArrayList<>(choices)), 0.0, 0.0, 0.0, value -> choices.stream().filter(choice -> choice.value().equals(value)).map(Choice::label).findFirst().orElse(new TextComponent("?")), enabled, disabledReason, indentation);
     }
 
     /** Creates a slider option. */
@@ -130,7 +134,7 @@ public final class SettingsOption<T> {
             Supplier<Component> disabledReason,
             int indentation) {
         return new SettingsOption<>(id, new TranslatableComponent(nameKey), tooltip(tooltipKey), ControlType.SLIDER, getter, setter,
-                List.of(), minimum, maximum, step, formatter, enabled, disabledReason, indentation);
+                Collections.emptyList(), minimum, maximum, step, formatter, enabled, disabledReason, indentation);
     }
 
     /** Creates a text input option. */
@@ -143,7 +147,7 @@ public final class SettingsOption<T> {
             BooleanSupplier enabled,
             Supplier<Component> disabledReason) {
         return new SettingsOption<>(id, new TranslatableComponent(nameKey), tooltip(tooltipKey), ControlType.TEXT, getter, setter,
-                List.of(), 0.0, 0.0, 0.0, TextComponent::new, enabled, disabledReason, 0);
+                Collections.emptyList(), 0.0, 0.0, 0.0, TextComponent::new, enabled, disabledReason, 0);
     }
 
     /** Creates an action button option. */
@@ -161,7 +165,7 @@ public final class SettingsOption<T> {
             BooleanSupplier enabled,
             Supplier<Component> disabledReason) {
         return new SettingsOption<>(id, new TranslatableComponent(nameKey), tooltip(tooltipKey), ControlType.ACTION, () -> null, ignored -> action.run(),
-                List.of(), 0.0, 0.0, 0.0, ignored -> actionLabel, enabled, disabledReason, 0);
+                Collections.emptyList(), 0.0, 0.0, 0.0, ignored -> actionLabel, enabled, disabledReason, 0);
     }
 
     private static Component tooltip(String key) {

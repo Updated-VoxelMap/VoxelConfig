@@ -1,6 +1,7 @@
 package de.voxelmap.voxelconfig;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
@@ -53,7 +54,7 @@ public class ConfigScreen extends Screen {
     protected ConfigScreen(Component heading, List<SettingsCategory> categories, Screen parent, Runnable onSave) {
         super(heading);
         this.heading = heading;
-        this.categories = List.copyOf(categories);
+        this.categories = Collections.unmodifiableList(new ArrayList<>(categories));
         this.parent = parent;
         this.onSave = onSave;
     }
@@ -81,7 +82,8 @@ public class ConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        clearWidgets();
+        buttons.clear();
+        children.clear();
         categoryButtons.clear();
 
         int maximumWidth = 760;
@@ -94,10 +96,10 @@ public class ConfigScreen extends Screen {
         for (int i = 0; i < categories.size(); i++) {
             int index = i;
             Button button = new Button(contentX, contentY + i * 24, categoryWidth, 20, categories.get(i).title(), ignored -> selectCategory(index));
-            categoryButtons.add(addRenderableWidget(button));
+            categoryButtons.add(addButton(button));
         }
 
-        addRenderableWidget(new Button(width / 2 - 100, height - 27, 200, 20, new TranslatableComponent("gui.done"), ignored -> onClose()));
+        addButton(new Button(width / 2 - 100, height - 27, 200, 20, new TranslatableComponent("gui.done"), ignored -> onClose()));
 
         rebuildContent();
     }
@@ -112,12 +114,12 @@ public class ConfigScreen extends Screen {
     public void rebuildContent() {
         if (optionList != null) {
             optionList.commitPendingText();
-            removeWidget(optionList);
+            children.remove(optionList);
         }
         int listX = contentX + categoryWidth + CATEGORY_GAP;
         int listWidth = contentWidth - categoryWidth - CATEGORY_GAP;
         optionList = new SettingsListWidget(this, listX, contentY, listWidth, contentHeight, categories.get(selectedCategory));
-        addRenderableWidget(optionList);
+        addWidget(optionList);
         updateCategoryButtons();
     }
 
@@ -176,6 +178,7 @@ public class ConfigScreen extends Screen {
         renderBackground(graphics);
         GuiComponent.fill(graphics, contentX - 4, contentY - 4, contentX + contentWidth + 4, contentY + contentHeight + 4, 0x66000000);
         GuiComponent.fill(graphics, contentX + categoryWidth + 1, contentY, contentX + categoryWidth + 2, contentY + contentHeight, 0x88707070);
+        optionList.render(graphics, mouseX, mouseY, delta);
         super.render(graphics, mouseX, mouseY, delta);
         GuiComponent.drawCenteredString(graphics, getFont(), heading, width / 2, 12, 0xFFFFFFFF);
         if (pendingTooltip != null)

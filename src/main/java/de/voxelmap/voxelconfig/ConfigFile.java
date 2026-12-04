@@ -7,8 +7,8 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Simple configuration file supporting VoxelMap-style {@code Key:Value} format.
@@ -31,7 +31,7 @@ import org.slf4j.LoggerFactory;
  * }</pre>
  */
 public final class ConfigFile {
-    private static final Logger LOGGER = LoggerFactory.getLogger("VoxelConfig");
+    private static final Logger LOGGER = LogManager.getLogger("VoxelConfig");
     private final Path path;
 
     public ConfigFile(Path path) {

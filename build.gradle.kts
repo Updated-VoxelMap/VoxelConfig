@@ -4,7 +4,7 @@ plugins {
     id("maven-publish")
 }
 
-val minecraftVersion = "1.18.2"
+val minecraftVersion = "1.16.5"
 val fabricVersion = "0.16.5"
 
 group = "de.voxelmap"
@@ -16,19 +16,25 @@ base {
 
 repositories {
     mavenCentral()
+    maven("https://nexus.gtnewhorizons.com/repository/public/") {
+        content { includeGroup("com.github.GTNewHorizons") }
+    }
 }
 
 dependencies {
     minecraft("com.mojang:minecraft:${minecraftVersion}")
     mappings(loom.officialMojangMappings())
     modCompileOnly("net.fabricmc:fabric-loader:${fabricVersion}")
+    annotationProcessor("com.github.GTNewHorizons:jabel-javac-plugin:1.0.2-GTNH")
+    compileOnly("com.github.GTNewHorizons:jabel-javac-plugin:1.0.2-GTNH")
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    options.release.set(17)
+    sourceCompatibility = "17"
+    options.release.set(8)
 }
 
 loom {

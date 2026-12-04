@@ -1,6 +1,5 @@
 package de.voxelmap.voxelconfig;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -11,11 +10,11 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.util.Mth;
+import org.lwjgl.glfw.GLFW;
 
 public final class SettingsListWidget extends AbstractSelectionList<SettingsListWidget.Entry> {
     private static final int OPTION_HEIGHT = 28;
@@ -55,10 +54,6 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
     @Override
     protected boolean isSelectedItem(int index) {
         return false;
-    }
-
-    @Override
-    public void updateNarration(NarrationElementOutput output) {
     }
 
     @Override
@@ -202,7 +197,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
             Component tooltip = enabled || option.disabledReason().getString().isEmpty()
                     ? option.tooltip()
                     : new TextComponent("").append(option.tooltip()).append("\n").append(option.disabledReason().copy().withStyle(ChatFormatting.YELLOW));
-            if (!tooltip.getString().isEmpty() && control.isHoveredOrFocused() && control.isMouseOver(mouseX, mouseY))
+            if (!tooltip.getString().isEmpty() && control.isHovered() && control.isMouseOver(mouseX, mouseY))
                 screen.setPendingTooltip(tooltip);
 
             int labelColor = enabled ? 0xFFFFFFFF : 0xFF808080;
@@ -310,7 +305,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
 
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
                 commit();
                 setFocus(false);
                 return true;
