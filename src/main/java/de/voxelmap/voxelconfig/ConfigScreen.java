@@ -9,6 +9,8 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.util.Mth;
 
 /**
@@ -95,7 +97,7 @@ public class ConfigScreen extends Screen {
             categoryButtons.add(addRenderableWidget(button));
         }
 
-        addRenderableWidget(new Button(width / 2 - 100, height - 27, 200, 20, Component.translatable("gui.done"), ignored -> onClose()));
+        addRenderableWidget(new Button(width / 2 - 100, height - 27, 200, 20, new TranslatableComponent("gui.done"), ignored -> onClose()));
 
         rebuildContent();
     }
@@ -143,7 +145,7 @@ public class ConfigScreen extends Screen {
             boolean selected = i == selectedCategory;
             button.active = !selected;
             button.setMessage(selected
-                    ? Component.literal("◆ ").withStyle(ChatFormatting.AQUA).append(categories.get(i).title())
+                    ? new TextComponent("◆ ").withStyle(ChatFormatting.AQUA).append(categories.get(i).title())
                     : categories.get(i).title());
         }
     }

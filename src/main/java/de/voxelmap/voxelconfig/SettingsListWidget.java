@@ -13,6 +13,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.util.Mth;
 
 public final class SettingsListWidget extends AbstractSelectionList<SettingsListWidget.Entry> {
@@ -166,13 +168,13 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
 
         private AbstractWidget createControl(SettingsOption<?> option) {
             return switch (option.controlType()) {
-                case TOGGLE -> new Button(0, 0, 110, 20, Component.empty(), button -> {
+                case TOGGLE -> new Button(0, 0, 110, 20, new TextComponent(""), button -> {
                     setOption(option, !(Boolean) option.value());
                 });
-                case CHOICE -> new Button(0, 0, 140, 20, Component.empty(), button -> screen.cycleChoice(option));
+                case CHOICE -> new Button(0, 0, 140, 20, new TextComponent(""), button -> screen.cycleChoice(option));
                 case SLIDER -> new OptionSlider(castDouble(option));
                 case TEXT -> new CommitEditBox(castString(option));
-                case ACTION -> new Button(0, 0, 140, 20, Component.empty(), button -> {
+                case ACTION -> new Button(0, 0, 140, 20, new TextComponent(""), button -> {
                     setOption(option, null);
                 });
             };
@@ -199,7 +201,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
 
             Component tooltip = enabled || option.disabledReason().getString().isEmpty()
                     ? option.tooltip()
-                    : Component.empty().append(option.tooltip()).append("\n").append(option.disabledReason().copy().withStyle(ChatFormatting.YELLOW));
+                    : new TextComponent("").append(option.tooltip()).append("\n").append(option.disabledReason().copy().withStyle(ChatFormatting.YELLOW));
             if (!tooltip.getString().isEmpty() && control.isHoveredOrFocused() && control.isMouseOver(mouseX, mouseY))
                 screen.setPendingTooltip(tooltip);
 
@@ -240,7 +242,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         private final SettingsOption<Double> option;
 
         private OptionSlider(SettingsOption<Double> option) {
-            super(0, 0, 140, 20, Component.empty(), normalize(option, option.value()));
+            super(0, 0, 140, 20, new TextComponent(""), normalize(option, option.value()));
             this.option = option;
             updateMessage();
         }
@@ -281,7 +283,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         private void syncIfIdle() {
             if (!isFocused() && !dirty && !getValue().equals(option.value()))
                 setFromOption();
-            setSuggestion(getValue().isEmpty() && !isFocused() ? Component.translatable("options.voxelconfig.value.enterText").getString() : null);
+            setSuggestion(getValue().isEmpty() && !isFocused() ? new TranslatableComponent("options.voxelconfig.value.enterText").getString() : null);
         }
 
         private void setFromOption() {

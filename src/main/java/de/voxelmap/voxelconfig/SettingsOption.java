@@ -6,6 +6,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.TextComponent;
 
 /**
  * Represents a configurable setting option with a defined control type.
@@ -70,7 +72,7 @@ public final class SettingsOption<T> {
 
     /** Creates a toggle option. */
     public static SettingsOption<Boolean> toggle(String id, String nameKey, String tooltipKey, Supplier<Boolean> getter, Consumer<Boolean> setter) {
-        return toggle(id, nameKey, tooltipKey, getter, setter, () -> true, Component::empty, 0);
+        return toggle(id, nameKey, tooltipKey, getter, setter, () -> true, () -> new TextComponent(""), 0);
     }
 
     /** Creates a toggle option with enabled state and indentation. */
@@ -83,8 +85,8 @@ public final class SettingsOption<T> {
             BooleanSupplier enabled,
             Supplier<Component> disabledReason,
             int indentation) {
-        return new SettingsOption<>(id, Component.translatable(nameKey), tooltip(tooltipKey), ControlType.TOGGLE, getter, setter,
-                List.of(), 0.0, 1.0, 1.0, value -> Component.translatable(value ? "options.on" : "options.off"), enabled, disabledReason, indentation);
+        return new SettingsOption<>(id, new TranslatableComponent(nameKey), tooltip(tooltipKey), ControlType.TOGGLE, getter, setter,
+                List.of(), 0.0, 1.0, 1.0, value -> new TranslatableComponent(value ? "options.on" : "options.off"), enabled, disabledReason, indentation);
     }
 
     /** Creates a choice option. */
@@ -95,7 +97,7 @@ public final class SettingsOption<T> {
             Supplier<T> getter,
             Consumer<T> setter,
             List<Choice<T>> choices) {
-        return choice(id, nameKey, tooltipKey, getter, setter, choices, () -> true, Component::empty, 0);
+        return choice(id, nameKey, tooltipKey, getter, setter, choices, () -> true, () -> new TextComponent(""), 0);
     }
 
     /** Creates a choice option with enabled state and indentation. */
@@ -109,8 +111,8 @@ public final class SettingsOption<T> {
             BooleanSupplier enabled,
             Supplier<Component> disabledReason,
             int indentation) {
-        return new SettingsOption<>(id, Component.translatable(nameKey), tooltip(tooltipKey), ControlType.CHOICE, getter, setter,
-                List.copyOf(choices), 0.0, 0.0, 0.0, value -> choices.stream().filter(choice -> choice.value().equals(value)).map(Choice::label).findFirst().orElse(Component.literal("?")), enabled, disabledReason, indentation);
+        return new SettingsOption<>(id, new TranslatableComponent(nameKey), tooltip(tooltipKey), ControlType.CHOICE, getter, setter,
+                List.copyOf(choices), 0.0, 0.0, 0.0, value -> choices.stream().filter(choice -> choice.value().equals(value)).map(Choice::label).findFirst().orElse(new TextComponent("?")), enabled, disabledReason, indentation);
     }
 
     /** Creates a slider option. */
@@ -127,7 +129,7 @@ public final class SettingsOption<T> {
             BooleanSupplier enabled,
             Supplier<Component> disabledReason,
             int indentation) {
-        return new SettingsOption<>(id, Component.translatable(nameKey), tooltip(tooltipKey), ControlType.SLIDER, getter, setter,
+        return new SettingsOption<>(id, new TranslatableComponent(nameKey), tooltip(tooltipKey), ControlType.SLIDER, getter, setter,
                 List.of(), minimum, maximum, step, formatter, enabled, disabledReason, indentation);
     }
 
@@ -140,13 +142,13 @@ public final class SettingsOption<T> {
             Consumer<String> setter,
             BooleanSupplier enabled,
             Supplier<Component> disabledReason) {
-        return new SettingsOption<>(id, Component.translatable(nameKey), tooltip(tooltipKey), ControlType.TEXT, getter, setter,
-                List.of(), 0.0, 0.0, 0.0, Component::literal, enabled, disabledReason, 0);
+        return new SettingsOption<>(id, new TranslatableComponent(nameKey), tooltip(tooltipKey), ControlType.TEXT, getter, setter,
+                List.of(), 0.0, 0.0, 0.0, TextComponent::new, enabled, disabledReason, 0);
     }
 
     /** Creates an action button option. */
     public static SettingsOption<Void> action(String id, String nameKey, String tooltipKey, Component actionLabel, Runnable action) {
-        return action(id, nameKey, tooltipKey, actionLabel, action, () -> true, Component::empty);
+        return action(id, nameKey, tooltipKey, actionLabel, action, () -> true, () -> new TextComponent(""));
     }
 
     /** Creates an action button option with enabled state. */
@@ -158,12 +160,12 @@ public final class SettingsOption<T> {
             Runnable action,
             BooleanSupplier enabled,
             Supplier<Component> disabledReason) {
-        return new SettingsOption<>(id, Component.translatable(nameKey), tooltip(tooltipKey), ControlType.ACTION, () -> null, ignored -> action.run(),
+        return new SettingsOption<>(id, new TranslatableComponent(nameKey), tooltip(tooltipKey), ControlType.ACTION, () -> null, ignored -> action.run(),
                 List.of(), 0.0, 0.0, 0.0, ignored -> actionLabel, enabled, disabledReason, 0);
     }
 
     private static Component tooltip(String key) {
-        return key == null || key.isEmpty() ? Component.empty() : Component.translatable(key);
+        return key == null || key.isEmpty() ? new TextComponent("") : new TranslatableComponent(key);
     }
 
     public String id() {
