@@ -1,15 +1,15 @@
 package de.voxelmap.voxelconfig;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -63,11 +63,22 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
     public void setFocused(GuiEventListener focused) {
         Entry previous = getFocused();
         if (previous != focused && previous instanceof OptionEntry optionEntry)
-            optionEntry.control.setFocused(false);
+            setControlFocused(optionEntry.control, false);
 
         super.setFocused(focused);
         if (focused instanceof OptionEntry optionEntry)
-            optionEntry.control.setFocused(true);
+            setControlFocused(optionEntry.control, true);
+    }
+
+    private static void setControlFocused(AbstractWidget control, boolean focused) {
+        if (control instanceof EditBox editBox)
+            editBox.setFocus(focused);
+        else if (control.isFocused() != focused) {
+            boolean active = control.active;
+            control.active = true;
+            control.changeFocus(true);
+            control.active = active;
+        }
     }
 
     public void commitPendingText() {
@@ -81,7 +92,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         private int x, y, width, height;
 
         @Override
-        public void render(GuiGraphics graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void render(PoseStack graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta) {
             this.x = left - 2;
             this.y = top - 2;
             this.width = width;
@@ -93,7 +104,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
             return OPTION_HEIGHT;
         }
 
-        public abstract void renderContent(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float delta);
+        public abstract void renderContent(PoseStack graphics, int mouseX, int mouseY, boolean hovered, float delta);
 
         public int getX() {
             return x;
@@ -125,9 +136,9 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         }
 
         @Override
-        public void renderContent(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float delta) {
-            graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight() - 2, 0xAA202020);
-            graphics.drawString(screen.getFont(), title.copy().withStyle(ChatFormatting.BOLD), getX() + 8, getY() + 7, 0xFFFFFFFF);
+        public void renderContent(PoseStack graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+            GuiComponent.fill(graphics, getX(), getY(), getX() + getWidth(), getY() + getHeight() - 2, 0xAA202020);
+            GuiComponent.drawString(graphics, screen.getFont(), title.copy().withStyle(ChatFormatting.BOLD), getX() + 8, getY() + 7, 0xFFFFFFFF);
         }
     }
 
@@ -139,8 +150,8 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         }
 
         @Override
-        public void renderContent(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float delta) {
-            graphics.drawString(screen.getFont(), text, getX() + 10, getY() + 7, 0xFFA0A0A0);
+        public void renderContent(PoseStack graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+            GuiComponent.drawString(graphics, screen.getFont(), text, getX() + 10, getY() + 7, 0xFFA0A0A0);
         }
     }
 
@@ -155,28 +166,29 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
 
         private AbstractWidget createControl(SettingsOption<?> option) {
             return switch (option.controlType()) {
-                case TOGGLE -> Button.builder(Component.empty(), button -> {
+                case TOGGLE -> new Button(0, 0, 110, 20, Component.empty(), button -> {
                     setOption(option, !(Boolean) option.value());
-                }).bounds(0, 0, 110, 20).build();
-                case CHOICE -> Button.builder(Component.empty(), button -> screen.cycleChoice(option)).bounds(0, 0, 140, 20).build();
+                });
+                case CHOICE -> new Button(0, 0, 140, 20, Component.empty(), button -> screen.cycleChoice(option));
                 case SLIDER -> new OptionSlider(castDouble(option));
                 case TEXT -> new CommitEditBox(castString(option));
-                case ACTION -> Button.builder(Component.empty(), button -> {
+                case ACTION -> new Button(0, 0, 140, 20, Component.empty(), button -> {
                     setOption(option, null);
-                }).bounds(0, 0, 140, 20).build();
+                });
             };
         }
 
         @Override
-        public void renderContent(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void renderContent(PoseStack graphics, int mouseX, int mouseY, boolean hovered, float delta) {
             boolean enabled = option.enabled();
             int indent = option.indentation() * 12;
             int controlWidth = Mth.clamp(getWidth() / 2, 105, 190);
             control.setWidth(controlWidth);
-            control.setPosition(getX() + getWidth() - controlWidth - 8, getY() + 4);
+            control.x = getX() + getWidth() - controlWidth - 8;
+            control.y = getY() + 4;
             control.active = enabled;
             if (!enabled && control.isFocused())
-                control.setFocused(false);
+                setControlFocused(control, false);
 
             if (control instanceof Button)
                 control.setMessage(formatOption(option));
@@ -188,12 +200,13 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
             Component tooltip = enabled || option.disabledReason().getString().isEmpty()
                     ? option.tooltip()
                     : Component.empty().append(option.tooltip()).append("\n").append(option.disabledReason().copy().withStyle(ChatFormatting.YELLOW));
-            control.setTooltip(tooltip.getString().isEmpty() ? null : Tooltip.create(tooltip));
+            if (!tooltip.getString().isEmpty() && control.isHoveredOrFocused() && control.isMouseOver(mouseX, mouseY))
+                screen.setPendingTooltip(tooltip);
 
             int labelColor = enabled ? 0xFFFFFFFF : 0xFF808080;
-            int labelMaxWidth = control.getX() - getX() - 20 - indent;
+            int labelMaxWidth = control.x - getX() - 20 - indent;
             String label = screen.getFont().plainSubstrByWidth(option.name().getString(), Math.max(20, labelMaxWidth));
-            graphics.drawString(screen.getFont(), label, getX() + 10 + indent, getY() + 10, labelColor);
+            GuiComponent.drawString(graphics, screen.getFont(), label, getX() + 10 + indent, getY() + 10, labelColor);
             control.render(graphics, mouseX, mouseY, delta);
         }
 
@@ -259,7 +272,6 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
             this.option = option;
             setMaxLength(256);
             setFromOption();
-            setHint(Component.translatable("options.voxelconfig.value.enterText"));
             setResponder(ignored -> {
                 if (!syncing)
                     dirty = true;
@@ -269,6 +281,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         private void syncIfIdle() {
             if (!isFocused() && !dirty && !getValue().equals(option.value()))
                 setFromOption();
+            setSuggestion(getValue().isEmpty() && !isFocused() ? Component.translatable("options.voxelconfig.value.enterText").getString() : null);
         }
 
         private void setFromOption() {
@@ -287,7 +300,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         }
 
         @Override
-        public void setFocused(boolean focused) {
+        protected void setFocused(boolean focused) {
             if (!focused && isFocused())
                 commit();
             super.setFocused(focused);
@@ -297,7 +310,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
                 commit();
-                setFocused(false);
+                setFocus(false);
                 return true;
             }
             return super.keyPressed(keyCode, scanCode, modifiers);

@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -37,6 +38,7 @@ public class ConfigScreen extends Screen {
     private int selectedCategory;
     private int contentX, contentY, contentWidth, contentHeight, categoryWidth;
     private SettingsListWidget optionList;
+    private Component pendingTooltip;
 
     /**
      * Creates a new config screen.
@@ -89,13 +91,11 @@ public class ConfigScreen extends Screen {
 
         for (int i = 0; i < categories.size(); i++) {
             int index = i;
-            Button button = Button.builder(categories.get(i).title(), ignored -> selectCategory(index))
-                    .bounds(contentX, contentY + i * 24, categoryWidth, 20).build();
+            Button button = new Button(contentX, contentY + i * 24, categoryWidth, 20, categories.get(i).title(), ignored -> selectCategory(index));
             categoryButtons.add(addRenderableWidget(button));
         }
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), ignored -> onClose())
-                .bounds(width / 2 - 100, height - 27, 200, 20).build());
+        addRenderableWidget(new Button(width / 2 - 100, height - 27, 200, 20, Component.translatable("gui.done"), ignored -> onClose()));
 
         rebuildContent();
     }
@@ -148,6 +148,10 @@ public class ConfigScreen extends Screen {
         }
     }
 
+    void setPendingTooltip(Component tooltip) {
+        pendingTooltip = tooltip;
+    }
+
     public Font getFont() {
         return font;
     }
@@ -165,11 +169,14 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void render(PoseStack graphics, int mouseX, int mouseY, float delta) {
+        pendingTooltip = null;
         renderBackground(graphics);
-        graphics.fill(contentX - 4, contentY - 4, contentX + contentWidth + 4, contentY + contentHeight + 4, 0x66000000);
-        graphics.fill(contentX + categoryWidth + 1, contentY, contentX + categoryWidth + 2, contentY + contentHeight, 0x88707070);
+        GuiComponent.fill(graphics, contentX - 4, contentY - 4, contentX + contentWidth + 4, contentY + contentHeight + 4, 0x66000000);
+        GuiComponent.fill(graphics, contentX + categoryWidth + 1, contentY, contentX + categoryWidth + 2, contentY + contentHeight, 0x88707070);
         super.render(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(getFont(), heading, width / 2, 12, 0xFFFFFFFF);
+        GuiComponent.drawCenteredString(graphics, getFont(), heading, width / 2, 12, 0xFFFFFFFF);
+        if (pendingTooltip != null)
+            renderTooltip(graphics, font.split(pendingTooltip, 200), mouseX, mouseY);
     }
 }
