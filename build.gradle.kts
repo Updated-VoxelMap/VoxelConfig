@@ -11,7 +11,7 @@ group = "de.voxelmap"
 version = "1.0.2"
 
 base {
-    archivesName.set("voxelconfig-mc26.2")
+    archivesName.set("voxelconfig-mc26.1")
 }
 
 repositories {
