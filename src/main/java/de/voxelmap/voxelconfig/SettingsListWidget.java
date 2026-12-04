@@ -1,7 +1,6 @@
 package de.voxelmap.voxelconfig;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,9 +12,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public final class SettingsListWidget extends AbstractSelectionList<SettingsListWidget.Entry> {
@@ -27,15 +23,17 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         super(Minecraft.getInstance(), width, height, y, OPTION_HEIGHT);
         this.screen = screen;
         this.centerListVertically = false;
-        updateSizeAndPosition(width, height, x, y);
+        setSize(width, height);
+        setPosition(x, y);
+        clampScrollAmount();
         populate(category);
     }
 
     private void populate(SettingsCategory category) {
         for (SettingsGroup group : category.groups()) {
-            addEntry(new GroupEntry(group.title()), HEADER_HEIGHT);
+            addEntry(new GroupEntry(group.title()));
             for (SettingsOption<?> option : group.options()) {
-                addEntry(new OptionEntry(option), OPTION_HEIGHT);
+                addEntry(new OptionEntry(option));
             }
         }
     }
@@ -46,12 +44,12 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
     }
 
     @Override
-    protected int scrollBarX() {
+    protected int getScrollbarPosition() {
         return getX() + getWidth() - 6;
     }
 
     @Override
-    protected boolean entriesCanBeSelected() {
+    protected boolean isSelectedItem(int index) {
         return false;
     }
 
@@ -78,6 +76,38 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
     }
 
     public abstract static class Entry extends AbstractSelectionList.Entry<Entry> {
+        private int x, y, width, height;
+
+        @Override
+        public void render(GuiGraphics graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float delta) {
+            this.x = left - 2;
+            this.y = top - 2;
+            this.width = width;
+            this.height = rowHeight();
+            renderContent(graphics, mouseX, mouseY, hovered, delta);
+        }
+
+        protected int rowHeight() {
+            return OPTION_HEIGHT;
+        }
+
+        public abstract void renderContent(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float delta);
+
+        public int getX() {
+            return x;
+        }
+
+        public int getY() {
+            return y;
+        }
+
+        public int getWidth() {
+            return width;
+        }
+
+        public int getHeight() {
+            return height;
+        }
     }
 
     private final class GroupEntry extends Entry {
@@ -85,6 +115,11 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
 
         private GroupEntry(Component title) {
             this.title = title;
+        }
+
+        @Override
+        protected int rowHeight() {
+            return HEADER_HEIGHT;
         }
 
         @Override
@@ -160,33 +195,28 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         }
 
         @Override
-        public void visitWidgets(Consumer<AbstractWidget> consumer) {
-            consumer.accept(control);
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            return control.mouseClicked(mouseX, mouseY, button);
         }
 
         @Override
-        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-            return control.mouseClicked(event, doubleClick);
+        public boolean mouseReleased(double mouseX, double mouseY, int button) {
+            return control.mouseReleased(mouseX, mouseY, button);
         }
 
         @Override
-        public boolean mouseReleased(MouseButtonEvent event) {
-            return control.mouseReleased(event);
+        public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+            return control.mouseDragged(mouseX, mouseY, button, dx, dy);
         }
 
         @Override
-        public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-            return control.mouseDragged(event, dx, dy);
+        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+            return control.keyPressed(keyCode, scanCode, modifiers);
         }
 
         @Override
-        public boolean keyPressed(KeyEvent event) {
-            return control.keyPressed(event);
-        }
-
-        @Override
-        public boolean charTyped(CharacterEvent event) {
-            return control.charTyped(event);
+        public boolean charTyped(char codePoint, int modifiers) {
+            return control.charTyped(codePoint, modifiers);
         }
     }
 
@@ -261,13 +291,13 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         }
 
         @Override
-        public boolean keyPressed(KeyEvent event) {
-            if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
+        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+            if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
                 commit();
                 setFocused(false);
                 return true;
             }
-            return super.keyPressed(event);
+            return super.keyPressed(keyCode, scanCode, modifiers);
         }
     }
 

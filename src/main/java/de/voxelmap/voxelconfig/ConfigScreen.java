@@ -147,9 +147,8 @@ public class ConfigScreen extends Screen {
         }
     }
 
-    @Override
     public Font getFont() {
-        return super.getFont();
+        return font;
     }
 
     @Override
