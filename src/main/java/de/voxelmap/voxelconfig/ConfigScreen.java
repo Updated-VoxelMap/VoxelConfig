@@ -155,7 +155,7 @@ public class ConfigScreen extends Screen {
     @Override
     public void onClose() {
         if (optionList != null) optionList.commitPendingText();
-        this.minecraft.gui.setScreen(parent);
+        this.minecraft.setScreen(parent);
     }
 
     @Override

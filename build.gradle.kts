@@ -4,8 +4,8 @@ plugins {
     id("maven-publish")
 }
 
-val minecraftVersion = "26.2"
-val fabricVersion = "0.19.3"
+val minecraftVersion = "26.1.1"
+val fabricVersion = "0.18.6"
 
 group = "de.voxelmap"
 version = "1.0.2"
