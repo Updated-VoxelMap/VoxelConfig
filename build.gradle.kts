@@ -1,17 +1,17 @@
 plugins {
     id("java")
-    id("net.fabricmc.fabric-loom") version "1.18-SNAPSHOT"
+    id("net.fabricmc.fabric-loom") version "1.19.7"
     id("maven-publish")
 }
 
-val minecraftVersion = "26.4-snapshot-10"
+val minecraftVersion = "26.4-rc-1"
 val fabricVersion = "0.20.1"
 
 group = "de.voxelmap"
 version = "1.0.2"
 
 base {
-    archivesName.set("voxelconfig-mc26.4-snapshot-10")
+    archivesName.set("voxelconfig-mc26.4-rc-1")
 }
 
 java {
