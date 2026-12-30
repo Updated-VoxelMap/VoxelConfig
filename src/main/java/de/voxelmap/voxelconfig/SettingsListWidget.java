@@ -117,6 +117,10 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
         }
 
         private AbstractWidget createControl(SettingsOption<?> option) {
+            if (option.isColor())
+                return Button.builder(Component.empty(), button -> {
+                    Minecraft.getInstance().gui.setScreen(new ColorPickerScreen(screen, castInteger(option)));
+                }).bounds(0, 0, 140, 20).build();
             return switch (option.controlType()) {
                 case TOGGLE -> Button.builder(Component.empty(), button -> {
                     setOption(option, !(Boolean) option.value());
@@ -126,9 +130,6 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
                 case TEXT -> new CommitEditBox(castString(option));
                 case ACTION -> Button.builder(Component.empty(), button -> {
                     setOption(option, null);
-                }).bounds(0, 0, 140, 20).build();
-                case COLOR -> Button.builder(Component.empty(), button -> {
-                    Minecraft.getInstance().gui.setScreen(new ColorPickerScreen(screen, castInteger(option)));
                 }).bounds(0, 0, 140, 20).build();
             };
         }
@@ -160,7 +161,7 @@ public final class SettingsListWidget extends AbstractSelectionList<SettingsList
             String label = screen.getFont().plainSubstrByWidth(option.name().getString(), Math.max(20, labelMaxWidth));
             graphics.text(screen.getFont(), label, getX() + 10 + indent, getY() + 10, labelColor);
             control.extractRenderState(graphics);
-            if (option.controlType() == SettingsOption.ControlType.COLOR) {
+            if (option.isColor()) {
                 graphics.fill(control.getX() + 4, control.getY() + 4, control.getX() + 16, control.getY() + 16, 0xFF000000);
                 graphics.fill(control.getX() + 5, control.getY() + 5, control.getX() + 15, control.getY() + 15, castInteger(option).value());
             }

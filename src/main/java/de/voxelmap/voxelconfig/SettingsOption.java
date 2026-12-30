@@ -17,8 +17,7 @@ public final class SettingsOption<T> {
         CHOICE,
         SLIDER,
         TEXT,
-        ACTION,
-        COLOR
+        ACTION
     }
 
     public record Choice<T>(T value, Component label) {}
@@ -37,6 +36,7 @@ public final class SettingsOption<T> {
     private final BooleanSupplier enabled;
     private final Supplier<Component> disabledReason;
     private final int indentation;
+    private boolean color;
 
     private SettingsOption(
             String id,
@@ -154,8 +154,11 @@ public final class SettingsOption<T> {
             Consumer<Integer> setter,
             BooleanSupplier enabled,
             Supplier<Component> disabledReason) {
-        return new SettingsOption<>(id, Component.translatable(nameKey), tooltip(tooltipKey), ControlType.COLOR, getter, setter,
+        // Not an own ControlType: that would break every exhaustive switch in mods using this library
+        SettingsOption<Integer> option = new SettingsOption<>(id, Component.translatable(nameKey), tooltip(tooltipKey), ControlType.ACTION, getter, setter,
                 List.of(), 0.0, 0.0, 0.0, value -> Component.literal(ColorPickerScreen.format(value)), enabled, disabledReason, 0);
+        option.color = true;
+        return option;
     }
 
     /** Creates an action button option. */
@@ -194,6 +197,10 @@ public final class SettingsOption<T> {
 
     public ControlType controlType() {
         return controlType;
+    }
+
+    boolean isColor() {
+        return color;
     }
 
     public T value() {
