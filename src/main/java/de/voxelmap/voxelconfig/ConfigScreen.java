@@ -96,7 +96,10 @@ public class ConfigScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), ignored -> onClose())
                 .bounds(width / 2 - 100, height - 27, 200, 20).build());
 
+        // Coming back from the color picker or a resize must not jump to the top
+        double scroll = optionList == null ? 0.0 : optionList.scrollAmount();
         rebuildContent();
+        optionList.setScrollAmount(scroll);
     }
 
     private void selectCategory(int index) {

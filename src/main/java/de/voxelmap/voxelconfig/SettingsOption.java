@@ -17,7 +17,8 @@ public final class SettingsOption<T> {
         CHOICE,
         SLIDER,
         TEXT,
-        ACTION
+        ACTION,
+        COLOR
     }
 
     public record Choice<T>(T value, Component label) {}
@@ -142,6 +143,19 @@ public final class SettingsOption<T> {
             Supplier<Component> disabledReason) {
         return new SettingsOption<>(id, Component.translatable(nameKey), tooltip(tooltipKey), ControlType.TEXT, getter, setter,
                 List.of(), 0.0, 0.0, 0.0, Component::literal, enabled, disabledReason, 0);
+    }
+
+    /** Creates a color option. The value is ARGB, colors picked by the user are always opaque. */
+    public static SettingsOption<Integer> color(
+            String id,
+            String nameKey,
+            String tooltipKey,
+            Supplier<Integer> getter,
+            Consumer<Integer> setter,
+            BooleanSupplier enabled,
+            Supplier<Component> disabledReason) {
+        return new SettingsOption<>(id, Component.translatable(nameKey), tooltip(tooltipKey), ControlType.COLOR, getter, setter,
+                List.of(), 0.0, 0.0, 0.0, value -> Component.literal(ColorPickerScreen.format(value)), enabled, disabledReason, 0);
     }
 
     /** Creates an action button option. */

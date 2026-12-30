@@ -32,7 +32,9 @@ List<SettingsCategory> categories = List.of(
             SettingsOption.slider("opacity", "mymod.opacity", "mymod.opacity.tooltip",
                 () -> (double) config.opacity, v -> config.opacity = v.intValue(),
                 0, 100, 1, v -> Component.literal(v.intValue() + "%"),
-                () -> true, Component::empty, 0)
+                () -> true, Component::empty, 0),
+            SettingsOption.color("color", "mymod.color", "mymod.color.tooltip",
+                () -> config.color, v -> config.color = v, () -> true, Component::empty)
         ))
     ))
 );

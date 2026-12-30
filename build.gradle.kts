@@ -8,7 +8,7 @@ val minecraftVersion = "26.4.1"
 val fabricVersion = "0.20.1"
 
 group = "de.voxelmap"
-version = "1.0.2"
+version = "1.0.3"
 
 base {
     archivesName.set("voxelconfig-mc26.4.1")
